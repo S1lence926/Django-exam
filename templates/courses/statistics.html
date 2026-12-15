@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Статистика{% endblock %}
+{% block content %}
+<h1>Статистика платформы</h1>
+<div class="stats-grid">
+    <div class="stat"><strong>{{ course_totals.total }}</strong><span>Курсов</span></div>
+    <div class="stat"><strong>{{ enrollment_totals.total }}</strong><span>Записей</span></div>
+    <div class="stat"><strong>{{ enrollment_totals.average_progress|floatformat:1 }}%</strong><span>Средний прогресс</span></div>
+    <div class="stat"><strong>{{ enrollment_totals.min_progress }}%</strong><span>Минимум</span></div>
+    <div class="stat"><strong>{{ enrollment_totals.max_progress }}%</strong><span>Максимум</span></div>
+</div>
+<h2>По категориям</h2>
+<table>
+    <thead><tr><th>Категория</th><th>Курсов</th><th>Записей</th><th>Средний прогресс</th></tr></thead>
+    <tbody>
+    {% for row in category_stats %}
+        <tr><td>{{ row.name }}</td><td>{{ row.course_count }}</td><td>{{ row.enrollment_count }}</td><td>{{ row.average_progress|default:0|floatformat:1 }}%</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+<h2>По курсам</h2>
+<table>
+    <thead><tr><th>Курс</th><th>Уроков</th><th>Студентов</th></tr></thead>
+    <tbody>
+    {% for row in course_stats %}
+        <tr><td>{{ row.title }}</td><td>{{ row.lesson_count }}</td><td>{{ row.student_count }}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

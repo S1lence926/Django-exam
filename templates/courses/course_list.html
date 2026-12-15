@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Каталог курсов{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <h1>Каталог курсов</h1>
+    {% if user.is_authenticated %}<a class="button" href="{% url 'course_create' %}">Добавить курс</a>{% endif %}
+</div>
+<form method="get" class="filters">
+    <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Поиск по названию">
+    <select name="category">
+        <option value="">Все категории</option>
+        {% for category in categories %}
+            <option value="{{ category.pk }}" {% if request.GET.category == category.pk|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+    </select>
+    <select name="level">
+        <option value="">Любой уровень</option>
+        {% for value, label in levels %}
+            <option value="{{ value }}" {% if request.GET.level == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <select name="sort">
+        <option value="-created_at" {% if request.GET.sort == '-created_at' %}selected{% endif %}>Сначала новые</option>
+        <option value="created_at" {% if request.GET.sort == 'created_at' %}selected{% endif %}>Сначала старые</option>
+        <option value="title" {% if request.GET.sort == 'title' %}selected{% endif %}>По названию А-Я</option>
+        <option value="-title" {% if request.GET.sort == '-title' %}selected{% endif %}>По названию Я-А</option>
+    </select>
+    <button class="button" type="submit">Применить</button>
+</form>
+<div class="course-grid">
+    {% for course in courses %}
+        <article class="card">
+            <span class="tag">{{ course.get_level_display }}</span>
+            <h3><a href="{% url 'course_detail' course.pk %}">{{ course.title }}</a></h3>
+            <p>{{ course.description|truncatewords:20 }}</p>
+            <div class="card-meta">{{ course.lesson_count }} уроков · {{ course.enrollment_count }} студентов</div>
+        </article>
+    {% empty %}
+        <p class="empty">По выбранным параметрам курсов не найдено.</p>
+    {% endfor %}
+</div>
+{% endblock %}

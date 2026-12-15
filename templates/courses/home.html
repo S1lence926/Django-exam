@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Главная — StudyHub{% endblock %}
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">Образование без границ</p>
+        <h1>Учитесь в удобном темпе</h1>
+        <p>Курсы, уроки и персональный прогресс в одном месте.</p>
+        <a class="button" href="{% url 'course_list' %}">Смотреть каталог</a>
+    </div>
+</section>
+<h2>Популярные курсы</h2>
+<div class="course-grid">
+    {% for course in courses %}
+        <article class="card">
+            <span class="tag">{{ course.get_level_display }}</span>
+            <h3><a href="{% url 'course_detail' course.pk %}">{{ course.title }}</a></h3>
+            <p>{{ course.description|truncatewords:18 }}</p>
+            <small>{{ course.category.name }}</small>
+        </article>
+    {% empty %}
+        <p>Курсов пока нет.</p>
+    {% endfor %}
+</div>
+{% endblock %}

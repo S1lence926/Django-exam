@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<div class="form-card">
+    <h1>Вход</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        {% if form.errors %}<div class="alert error">Неверное имя пользователя или пароль.</div>{% endif %}
+        <button class="button" type="submit">Войти</button>
+    </form>
+</div>
+{% endblock %}

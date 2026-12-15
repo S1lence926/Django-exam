@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block content %}
+<article class="detail">
+    <span class="tag">{{ course.get_level_display }}</span>
+    <h1>{{ course.title }}</h1>
+    <p class="muted">{{ course.category.name }} · Автор: {{ course.author.username }}</p>
+    <p>{{ course.description }}</p>
+    {% if user.is_authenticated %}
+        {% if enrollment %}
+            <a class="button secondary" href="{% url 'enrollment_edit' enrollment.pk %}">Обновить прогресс ({{ enrollment.progress }}%)</a>
+        {% else %}
+            <a class="button" href="{% url 'enroll' course.pk %}">Записаться</a>
+        {% endif %}
+    {% endif %}
+    {% if user == course.author or user.is_superuser %}
+        <div class="actions">
+            <a class="button" href="{% url 'course_edit' course.pk %}">Редактировать курс</a>
+            <a class="button" href="{% url 'lesson_create' course.pk %}">Добавить урок</a>
+            <a class="button danger" href="{% url 'course_delete' course.pk %}">Удалить курс</a>
+        </div>
+    {% endif %}
+</article>
+<section>
+    <h2>Программа курса</h2>
+    {% for lesson in lessons %}
+        <div class="lesson">
+            <strong>{{ lesson.order }}. {{ lesson.title }}</strong>
+            <p>{{ lesson.content }}</p>
+        </div>
+    {% empty %}
+        <p>Уроки ещё не добавлены.</p>
+    {% endfor %}
+</section>
+{% endblock %}

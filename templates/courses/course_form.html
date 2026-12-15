@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}{% if object %}Редактирование курса{% else %}Новый курс{% endif %}{% endblock %}
+{% block content %}
+<div class="form-card">
+    <h1>{% if object %}Редактирование курса{% else %}Новый курс{% endif %}</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        {% if form.errors %}<div class="alert error">Проверьте введённые данные.</div>{% endif %}
+        <button class="button" type="submit">Сохранить</button>
+    </form>
+</div>
+{% endblock %}
