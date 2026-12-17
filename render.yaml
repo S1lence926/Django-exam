@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: django-exam
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT"
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: "3.13.0"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: django-exam-db
+          property: connectionString
+
+databases:
+  - name: django-exam-db
+    plan: free
+    databaseName: django_exam
+    user: django_exam

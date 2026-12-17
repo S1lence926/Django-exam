@@ -77,5 +77,23 @@ class CourseApplicationTests(TestCase):
             'progress': 101,
         })
         enrollment.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Прогресс не может быть больше 100%')
         self.assertEqual(enrollment.progress, 0)
+
+    def test_admin_account_exists_and_can_login(self):
+        self.assertTrue(User.objects.filter(username='admin', is_staff=True, is_superuser=True).exists())
+        self.assertTrue(self.client.login(username='admin', password='admin123'))
+
+    def test_student_cannot_open_admin_panel(self):
+        self.client.login(username='student', password='password123')
+        response = self.client.get(reverse('admin_panel'))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('/admin/login/', response.url)
+
+    def test_staff_can_open_admin_panel(self):
+        self.client.login(username='admin', password='admin123')
+        response = self.client.get(reverse('admin_panel'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Админ-панель')
+        self.assertContains(response, 'Тестовый курс')

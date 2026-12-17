@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Админ-панель — StudyHub{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">Управление платформой</p>
+        <h1>Админ-панель</h1>
+    </div>
+    <div class="actions">
+        <a class="button" href="/admin/">Django Admin</a>
+        <a class="button secondary" href="{% url 'course_create' %}">Добавить курс</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat"><strong>{{ counts.users }}</strong><span>Пользователей</span></div>
+    <div class="stat"><strong>{{ counts.courses }}</strong><span>Курсов</span></div>
+    <div class="stat"><strong>{{ counts.published }}</strong><span>Опубликовано</span></div>
+    <div class="stat"><strong>{{ counts.lessons }}</strong><span>Уроков</span></div>
+    <div class="stat"><strong>{{ counts.enrollments }}</strong><span>Записей</span></div>
+</div>
+
+<div class="profile" style="margin-top:22px">
+    <strong>Средний прогресс по всем записям: {{ average_progress }}%</strong>
+    <div class="progress"><span style="width:{{ average_progress }}%"></span></div>
+</div>
+
+<section class="stats-section">
+    <h2>Последние записи на курсы</h2>
+    {% if recent_enrollments %}
+    <table>
+        <thead><tr><th>Студент</th><th>Курс</th><th>Статус</th><th>Прогресс</th></tr></thead>
+        <tbody>
+        {% for enrollment in recent_enrollments %}
+            <tr>
+                <td><a href="{% url 'admin:auth_user_change' enrollment.user.pk %}">{{ enrollment.user.username }}</a></td>
+                <td><a href="{% url 'admin:courses_course_change' enrollment.course.pk %}">{{ enrollment.course.title }}</a></td>
+                <td>{{ enrollment.get_status_display }}</td>
+                <td>{{ enrollment.progress }}%</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty">Записей пока нет.</p>
+    {% endif %}
+</section>
+
+<section class="stats-section">
+    <h2>Последние курсы</h2>
+    {% if recent_courses %}
+    <table>
+        <thead><tr><th>Курс</th><th>Автор</th><th>Категория</th><th>Статус</th><th></th></tr></thead>
+        <tbody>
+        {% for course in recent_courses %}
+            <tr>
+                <td><a href="{{ course.get_absolute_url }}">{{ course.title }}</a></td>
+                <td>{{ course.author.username }}</td>
+                <td>{{ course.category.name }}</td>
+                <td>{% if course.is_published %}Опубликован{% else %}Черновик{% endif %}</td>
+                <td><a href="{% url 'admin:courses_course_change' course.pk %}">Изменить</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty">Курсов пока нет.</p>
+    {% endif %}
+</section>
+{% endblock %}

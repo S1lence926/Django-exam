@@ -1,7 +1,9 @@
 from django.contrib import messages
+from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.contrib.auth.models import User
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count, Max, Min, Q
 from django.db.models.functions import Lower
@@ -181,6 +183,26 @@ def enrollment_update(request, pk):
     else:
         form = EnrollmentForm(instance=enrollment)
     return render(request, 'courses/enrollment_form.html', {'form': form, 'enrollment': enrollment})
+
+
+@staff_member_required
+def admin_panel(request):
+    counts = {
+        'users': User.objects.count(),
+        'courses': Course.objects.count(),
+        'lessons': Lesson.objects.count(),
+        'enrollments': Enrollment.objects.count(),
+        'published': Course.objects.filter(is_published=True).count(),
+    }
+    average_progress = Enrollment.objects.aggregate(value=Avg('progress'))['value'] or 0
+    recent_enrollments = Enrollment.objects.select_related('user', 'course').order_by('-enrolled_at')[:8]
+    recent_courses = Course.objects.select_related('author', 'category').order_by('-created_at')[:8]
+    return render(request, 'courses/admin_panel.html', {
+        'counts': counts,
+        'average_progress': round(average_progress),
+        'recent_enrollments': recent_enrollments,
+        'recent_courses': recent_courses,
+    })
 
 
 @login_required

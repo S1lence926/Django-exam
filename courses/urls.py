@@ -15,6 +15,7 @@ urlpatterns = [
     path('dashboard/', views.dashboard, name='dashboard'),
     path('enrollments/<int:pk>/edit/', views.enrollment_update, name='enrollment_edit'),
     path('statistics/', views.statistics, name='statistics'),
+    path('manage/', views.admin_panel, name='admin_panel'),
     path('signup/', views.signup, name='signup'),
     path('login/', auth_views.LoginView.as_view(), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
