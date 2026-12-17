@@ -105,10 +105,14 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-if os.getenv('DATABASE_URL'):
+_database_url = os.getenv('DATABASE_URL')
+if os.getenv('VERCEL') and os.getenv('DATABASE_URL_UNPOOLED'):
+    _database_url = os.getenv('DATABASE_URL_UNPOOLED')
+
+if _database_url:
     DATABASES = {
         'default': dj_database_url.config(
-            default=os.getenv('DATABASE_URL'),
+            default=_database_url,
             conn_max_age=0 if os.getenv('VERCEL') else 600,
             ssl_require=not DEBUG,
         )

@@ -2,4 +2,4 @@
 entrypoint = "config.wsgi:application"
 
 [tool.vercel.scripts]
-build = "python manage.py migrate --noinput && python manage.py seed_demo"
+build = "python build.py"
