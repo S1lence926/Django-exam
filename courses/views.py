@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.core.paginator import Paginator
 from django.db.models import Avg, Count, Max, Min, Q
 from django.db.models.functions import Lower
 from django.shortcuts import get_object_or_404, redirect, render
@@ -55,8 +56,12 @@ def course_list(request):
     allowed_sorting = {'title': 'title', '-title': '-title', '-created_at': '-created_at', 'created_at': 'created_at'}
     courses = courses.order_by(Lower('title') if sort == 'title' else allowed_sorting.get(sort, '-created_at'))
 
+    paginator = Paginator(courses, 9)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
     return render(request, 'courses/course_list.html', {
-        'courses': courses,
+        'courses': page_obj.object_list,
+        'page_obj': page_obj,
         'categories': Category.objects.all(),
         'levels': Course.LEVEL_CHOICES,
     })
@@ -140,6 +145,9 @@ def lesson_create(request, pk):
 @login_required
 def enroll(request, pk):
     course = get_object_or_404(Course, pk=pk, is_published=True)
+    if request.method != 'POST':
+        return redirect('course_detail', pk=course.pk)
+
     enrollment, created = Enrollment.objects.get_or_create(user=request.user, course=course)
     if created:
         messages.success(request, 'Вы записались на курс.')
@@ -177,6 +185,12 @@ def enrollment_update(request, pk):
 
 @login_required
 def statistics(request):
+    if not request.user.is_superuser:
+        has_authored_course = Course.objects.filter(author=request.user).exists()
+        if not has_authored_course:
+            messages.error(request, 'Статистика доступна только авторам курсов и администратору.')
+            return redirect('dashboard')
+
     course_totals = Course.objects.aggregate(
         total=Count('id'),
         average_progress=Avg('enrollments__progress'),

@@ -46,6 +46,18 @@ class EnrollmentForm(forms.ModelForm):
 
     def clean_progress(self):
         progress = self.cleaned_data['progress']
+        if progress < 0:
+            raise forms.ValidationError('Прогресс не может быть отрицательным.')
         if progress > 100:
             raise forms.ValidationError('Прогресс не может быть больше 100%.')
         return progress
+
+    def save(self, commit=True):
+        enrollment = super().save(commit=False)
+        if enrollment.progress == 100:
+            enrollment.status = 'completed'
+        elif enrollment.status == 'completed' and enrollment.progress < 100:
+            enrollment.status = 'active'
+        if commit:
+            enrollment.save()
+        return enrollment

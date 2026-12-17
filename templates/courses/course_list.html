@@ -39,4 +39,21 @@
         <p class="empty">По выбранным параметрам курсов не найдено.</p>
     {% endfor %}
 </div>
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="Навигация по страницам">
+    {% if page_obj.has_previous %}
+        <a href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}{% if request.GET.category %}category={{ request.GET.category }}&amp;{% endif %}{% if request.GET.level %}level={{ request.GET.level }}&amp;{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" aria-label="Предыдущая">←</a>
+    {% endif %}
+    {% for number in page_obj.paginator.page_range %}
+        {% if number == page_obj.number %}
+            <span class="current" aria-current="page">{{ number }}</span>
+        {% else %}
+            <a href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}{% if request.GET.category %}category={{ request.GET.category }}&amp;{% endif %}{% if request.GET.level %}level={{ request.GET.level }}&amp;{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}&amp;{% endif %}page={{ number }}">{{ number }}</a>
+        {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+        <a href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}{% if request.GET.category %}category={{ request.GET.category }}&amp;{% endif %}{% if request.GET.level %}level={{ request.GET.level }}&amp;{% endif %}{% if request.GET.sort %}sort={{ request.GET.sort }}&amp;{% endif %}page={{ page_obj.next_page_number }}" aria-label="Следующая">→</a>
+    {% endif %}
+</nav>
+{% endif %}
 {% endblock %}

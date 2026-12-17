@@ -21,8 +21,8 @@ class CourseApplicationTests(TestCase):
     def test_duplicate_enrollment_is_not_created(self):
         self.client.login(username='student', password='password123')
         url = reverse('enroll', args=[self.course.pk])
-        self.client.get(url)
-        self.client.get(url)
+        self.client.post(url)
+        self.client.post(url)
         self.assertEqual(Enrollment.objects.filter(user=self.student, course=self.course).count(), 1)
 
     def test_another_user_cannot_edit_course(self):
@@ -33,3 +33,49 @@ class CourseApplicationTests(TestCase):
     def test_search_works_with_category_filter(self):
         response = self.client.get(reverse('course_list'), {'q': 'тест', 'category': self.category.pk})
         self.assertContains(response, 'Тестовый курс')
+
+    def test_get_enroll_does_not_create_enrollment(self):
+        self.client.login(username='student', password='password123')
+        response = self.client.get(reverse('enroll', args=[self.course.pk]))
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(Enrollment.objects.filter(user=self.student, course=self.course).exists())
+
+    def test_post_enroll_creates_one_enrollment(self):
+        self.client.login(username='student', password='password123')
+        url = reverse('enroll', args=[self.course.pk])
+        self.client.post(url)
+        self.client.post(url)
+        self.assertEqual(Enrollment.objects.filter(user=self.student, course=self.course).count(), 1)
+
+    def test_student_cannot_open_statistics(self):
+        self.client.login(username='student', password='password123')
+        response = self.client.get(reverse('statistics'))
+        self.assertRedirects(response, reverse('dashboard'))
+
+    def test_owner_can_open_statistics(self):
+        self.client.login(username='owner', password='password123')
+        response = self.client.get(reverse('statistics'))
+        self.assertEqual(response.status_code, 200)
+
+    def test_progress_100_sets_completed_status(self):
+        self.client.login(username='student', password='password123')
+        enrollment = Enrollment.objects.create(user=self.student, course=self.course)
+        response = self.client.post(reverse('enrollment_edit', args=[enrollment.pk]), {
+            'status': 'active',
+            'progress': 100,
+        })
+        enrollment.refresh_from_db()
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(enrollment.status, 'completed')
+        self.assertEqual(enrollment.progress, 100)
+
+    def test_progress_cannot_exceed_100(self):
+        self.client.login(username='student', password='password123')
+        enrollment = Enrollment.objects.create(user=self.student, course=self.course)
+        response = self.client.post(reverse('enrollment_edit', args=[enrollment.pk]), {
+            'status': 'active',
+            'progress': 101,
+        })
+        enrollment.refresh_from_db()
+        self.assertContains(response, 'Прогресс не может быть больше 100%')
+        self.assertEqual(enrollment.progress, 0)
