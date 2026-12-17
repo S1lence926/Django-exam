@@ -97,3 +97,13 @@ class CourseApplicationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Админ-панель')
         self.assertContains(response, 'Тестовый курс')
+
+    def test_student_cannot_create_course(self):
+        self.client.login(username='student', password='password123')
+        response = self.client.get(reverse('course_create'))
+        self.assertEqual(response.status_code, 403)
+
+    def test_staff_can_create_course(self):
+        self.client.login(username='admin', password='admin123')
+        response = self.client.get(reverse('course_create'))
+        self.assertEqual(response.status_code, 200)

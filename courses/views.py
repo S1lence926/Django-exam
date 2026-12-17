@@ -85,10 +85,13 @@ class CourseDetailView(DetailView):
         return context
 
 
-class CourseCreateView(LoginRequiredMixin, CreateView):
+class CourseCreateView(LoginRequiredMixin, UserPassesTestMixin, CreateView):
     model = Course
     form_class = CourseForm
     template_name = 'courses/course_form.html'
+
+    def test_func(self):
+        return self.request.user.is_staff or self.request.user.is_superuser
 
     def form_valid(self, form):
         form.instance.author = self.request.user
