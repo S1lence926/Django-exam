@@ -42,6 +42,20 @@ CSRF_TRUSTED_ORIGINS = [
 if os.getenv('RENDER_EXTERNAL_HOSTNAME'):
     CSRF_TRUSTED_ORIGINS.append(f"https://{os.getenv('RENDER_EXTERNAL_HOSTNAME')}")
 
+for _vercel_host in (
+    os.getenv('VERCEL_URL'),
+    os.getenv('VERCEL_PROJECT_PRODUCTION_URL'),
+    os.getenv('VERCEL_BRANCH_URL'),
+):
+    if not _vercel_host:
+        continue
+    _vercel_host = _vercel_host.replace('https://', '').replace('http://', '').strip('/')
+    if _vercel_host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_vercel_host)
+    _origin = f'https://{_vercel_host}'
+    if _origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_origin)
+
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
@@ -95,7 +109,7 @@ if os.getenv('DATABASE_URL'):
     DATABASES = {
         'default': dj_database_url.config(
             default=os.getenv('DATABASE_URL'),
-            conn_max_age=600,
+            conn_max_age=0 if os.getenv('VERCEL') else 600,
             ssl_require=not DEBUG,
         )
     }
